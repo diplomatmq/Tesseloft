@@ -1,0 +1,16 @@
+* text=auto
+*.rs text eol=lf
+*.json text eol=lf
+catalog/plugins.json -text
+catalog/glowdock.json -text
+*.sig -text
+*.png binary
+*.cur binary
+*.ico binary
+*.mp4 binary
+*.ps1 text eol=crlf
+catalog/modules.json -text
+
+*.vym binary
+*.hex text eol=lf
+*.yml text eol=lf

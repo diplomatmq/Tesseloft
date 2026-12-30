@@ -1,0 +1,45 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare Rust
+        run: |
+          rustup default stable
+          rustup component add rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked --workspace
+      - name: Build Tesseloft and sign the offline test store
+        shell: pwsh
+        run: ./packaging/local.ps1
+      - name: Check the downloadable files
+        shell: pwsh
+        run: |
+          $catalog = Get-Content -Raw dist/Tesseloft/catalog/modules.json | ConvertFrom-Json
+          if ($catalog.plugins.Count -ne 2) { throw "Unexpected module count" }
+          foreach ($entry in $catalog.plugins) {
+            $file = Join-Path dist/Tesseloft/catalog $entry.url
+            if ((Get-FileHash -LiteralPath $file).Hash -ne $entry.sha256) { throw "Hash mismatch" }
+          }
+          if (!(Test-Path dist/Tesseloft/Tesseloft.exe)) { throw "Missing executable" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Tesseloft-Windows-x64
+          path: |
+            dist/Tesseloft/Tesseloft.exe
+            dist/Tesseloft/catalog/modules.json
+            dist/Tesseloft/catalog/modules.json.sig
+            dist/Tesseloft/catalog/*.vypkg
+          if-no-files-found: error

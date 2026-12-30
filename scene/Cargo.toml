@@ -1,0 +1,13 @@
+[package]
+name="veyra-scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glam = "0.30"
+flate2 = "1"
+anyhow.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "cursortails"
+version = "0.6.2"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64.workspace=true
+veyra-scene.workspace = true
+veyra-sdk.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+windows-sys.workspace = true
+
+[features]
+fixture = []

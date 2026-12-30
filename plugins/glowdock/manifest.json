@@ -1,0 +1,83 @@
+{
+  "id": "glowdock",
+  "name": "DockGleam",
+  "version": "0.6.2",
+  "api": 1,
+  "min_core": "0.6.0",
+  "arch": "x86_64-pc-windows-msvc",
+  "windows_build": 17763,
+  "description": {
+    "ru": "Панель приложений с живыми миниатюрами окон. Выберите одну из семи тем или создайте свою.",
+    "en": "An app dock with live window previews. Start with seven themes or design your own."
+  },
+  "category": {
+    "ru": "Рабочий стол",
+    "en": "Desktop"
+  },
+  "settings": [
+    {"key":"theme","group":{"ru":"Темы","en":"Themes"},"label":{"ru":"Тема","en":"Theme"},"default":0,"kind":"choice","options":[{"ru":"Glass","en":"Glass"},{"ru":"Minimal","en":"Minimal"},{"ru":"Neon","en":"Neon"},{"ru":"Float","en":"Float"},{"ru":"Pill","en":"Pill"},{"ru":"Retro","en":"Retro"},{"ru":"Creative","en":"Creative"},{"ru":"С нуля","en":"Blank"}]},
+    {"key":"name","group":{"ru":"Темы","en":"Themes"},"label":{"ru":"Имя пресета","en":"Preset name"},"default":"","kind":"text"},
+    {"key":"bg","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Фон","en":"Background"},"default":"#24304D","kind":"text"},
+    {"key":"end","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Второй цвет","en":"End color"},"default":"#566383","kind":"text"},
+    {"key":"gradient","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Градиент","en":"Gradient"},"default":true,"kind":"toggle"},
+    {"key":"opacity","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Непрозрачность, %","en":"Opacity, %"},"default":72,"kind":"range","min":12,"max":100,"step":1},
+    {"key":"glass","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Блики стекла","en":"Glass highlights"},"default":true,"kind":"toggle"},
+    {"key":"blur","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Размытие DWM","en":"DWM blur"},"default":true,"kind":"toggle"},
+    {"key":"radius","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Скругление","en":"Corner radius"},"default":22,"kind":"range","min":0,"max":60,"step":1},
+    {"key":"shadow","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Тень, %","en":"Shadow, %"},"default":44,"kind":"range","min":0,"max":100,"step":1},
+    {"key":"border","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Обводка","en":"Stroke"},"default":"#E6F4FF","kind":"text"},
+    {"key":"stroke","group":{"ru":"Материал","en":"Surface"},"label":{"ru":"Толщина линии","en":"Line width"},"default":1,"kind":"range","min":0,"max":6,"step":1},
+    {"key":"icon","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Значки","en":"Icon size"},"default":38,"kind":"range","min":20,"max":72,"step":1},
+    {"key":"gap","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Интервал","en":"Spacing"},"default":12,"kind":"range","min":2,"max":32,"step":1},
+    {"key":"padding","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Внутри","en":"Padding"},"default":12,"kind":"range","min":0,"max":40,"step":1},
+    {"key":"margin","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"От края","en":"Margin"},"default":10,"kind":"range","min":0,"max":100,"step":1},
+    {"key":"height","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Мин. высота ↔","en":"Horizontal height"},"default":64,"kind":"range","min":24,"max":160,"step":1},
+    {"key":"width","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Мин. ширина ↕","en":"Vertical width"},"default":66,"kind":"range","min":24,"max":160,"step":1},
+    {"key":"length","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Длина, % · 0 = авто","en":"Length, % · 0 = auto"},"default":0,"kind":"range","min":0,"max":100,"step":1},
+    {"key":"layout","group":{"ru":"Размер","en":"Layout"},"label":{"ru":"Форма","en":"Layout"},"default":0,"kind":"choice","options":[{"ru":"Цельная","en":"Continuous"},{"ru":"Тонкая","en":"Slim"},{"ru":"Контур","en":"Outline"},{"ru":"Парящая","en":"Floating"},{"ru":"Островки","en":"Islands"},{"ru":"Классика","en":"Classic"},{"ru":"Волна","en":"Wave"}]},
+    {"key":"accent","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Подсветка","en":"Highlight"},"default":"#83E7FF","kind":"text"},
+    {"key":"shape","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Форма подсветки","en":"Highlight shape"},"default":0,"kind":"choice","options":[{"ru":"Квадрат","en":"Square"},{"ru":"Круг","en":"Circle"},{"ru":"Линия","en":"Line"},{"ru":"Нет","en":"None"}]},
+    {"key":"indicator","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Индикатор","en":"Indicator"},"default":0,"kind":"choice","options":[{"ru":"Точки","en":"Dots"},{"ru":"Полосы","en":"Bars"},{"ru":"Ромбы","en":"Diamonds"},{"ru":"Кольца","en":"Rings"}]},
+    {"key":"zoom","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"При наведении, %","en":"Hover size, %"},"default":142,"kind":"range","min":100,"max":185,"step":1},
+    {"key":"motion","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Анимация","en":"Animation"},"default":1,"kind":"choice","options":[{"ru":"Нет","en":"Off"},{"ru":"Плавная","en":"Smooth"},{"ru":"Взлёт","en":"Lift"},{"ru":"Пружина","en":"Spring"},{"ru":"Волна","en":"Wave"}]},
+    {"key":"speed","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Скорость, %","en":"Speed, %"},"default":100,"kind":"range","min":30,"max":200,"step":1},
+    {"key":"power","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Интенсивность, %","en":"Intensity, %"},"default":80,"kind":"range","min":0,"max":100,"step":1},
+    {"key":"preview","group":{"ru":"Эффекты","en":"Effects"},"label":{"ru":"Миниатюры окон","en":"Window previews"},"default":true,"kind":"toggle"},
+    {"key":"start","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Меню «Пуск»","en":"Start menu"},"default":true,"kind":"toggle"},
+    {"key":"search","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Поиск","en":"Search"},"default":true,"kind":"toggle"},
+    {"key":"clock","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Часы","en":"Clock"},"default":true,"kind":"toggle"},
+    {"key":"tray","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Системный трей","en":"Notification area"},"default":true,"kind":"toggle"},
+    {"key":"volume","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Громкость","en":"Volume"},"default":true,"kind":"toggle"},
+    {"key":"system","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Системное меню","en":"System menu"},"default":true,"kind":"toggle"},
+    {"key":"widget","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Размер, %","en":"Widget size, %"},"default":88,"kind":"range","min":60,"max":120,"step":1},
+    {"key":"separator","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Разделители","en":"Dividers"},"default":1,"kind":"choice","options":[{"ru":"Нет","en":"Off"},{"ru":"Линия","en":"Line"},{"ru":"Точки","en":"Dots"},{"ru":"Отступ","en":"Space"}]},
+    {"key":"divide","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Толщина","en":"Thickness"},"default":2,"kind":"range","min":1,"max":6,"step":1},
+    {"key":"groupgap","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Между группами","en":"Group gap"},"default":10,"kind":"range","min":2,"max":38,"step":1},
+    {"key":"groupstyle","group":{"ru":"Виджеты","en":"Widgets"},"label":{"ru":"Вид группы","en":"Group style"},"default":0,"kind":"choice","options":[{"ru":"Стопка","en":"Stack"},{"ru":"Сетка","en":"Grid"}]},
+    {"key":"pins","group":{"ru":"Приложения","en":"Apps"},"label":{"ru":"Закреплено","en":"Pinned"},"default":"[{\"path\":\"explorer.exe\"},{\"path\":\"notepad.exe\"},{\"path\":\"calc.exe\"}]","kind":"text"},
+    {"key":"groupname","group":{"ru":"Приложения","en":"Apps"},"label":{"ru":"Имя группы","en":"Group name"},"default":"","kind":"text"},
+    {"key":"running","group":{"ru":"Приложения","en":"Apps"},"label":{"ru":"Запущенные окна","en":"Running windows"},"default":true,"kind":"toggle"},
+    {"key":"mode","group":{"ru":"Экран","en":"Display"},"label":{"ru":"Режим","en":"Mode"},"default":0,"kind":"choice","options":[{"ru":"Вместе с Windows","en":"Alongside Windows"},{"ru":"Замена панели","en":"Replace taskbar"},{"ru":"Автоскрытие","en":"Auto-hide"}]},
+    {"key":"edge","group":{"ru":"Экран","en":"Display"},"label":{"ru":"Сторона","en":"Edge"},"default":0,"kind":"choice","options":[{"ru":"Снизу","en":"Bottom"},{"ru":"Сверху","en":"Top"},{"ru":"Слева","en":"Left"},{"ru":"Справа","en":"Right"}]},
+    {"key":"align","group":{"ru":"Экран","en":"Display"},"label":{"ru":"Выравнивание","en":"Alignment"},"default":0,"kind":"choice","options":[{"ru":"Центр","en":"Center"},{"ru":"Начало","en":"Start"},{"ru":"Конец","en":"End"}]},
+    {"key":"monitor","group":{"ru":"Экран","en":"Display"},"label":{"ru":"Монитор","en":"Monitor"},"default":0,"kind":"choice","options":[{"ru":"Основной","en":"Primary"},{"ru":"2","en":"2"},{"ru":"3","en":"3"},{"ru":"4","en":"4"},{"ru":"5","en":"5"},{"ru":"6","en":"6"},{"ru":"7","en":"7"},{"ru":"8","en":"8"},{"ru":"9","en":"9"},{"ru":"10","en":"10"},{"ru":"11","en":"11"},{"ru":"12","en":"12"},{"ru":"13","en":"13"},{"ru":"14","en":"14"},{"ru":"15","en":"15"},{"ru":"16","en":"16"}]},
+    {"key":"reserve","group":{"ru":"Экран","en":"Display"},"label":{"ru":"Резервировать место","en":"Reserve space"},"default":false,"kind":"toggle"},
+    {"key":"fill","group":{"ru":"Экран","en":"Display"},"label":{"ru":"Заполнить край","en":"Fill reserved edge"},"default":true,"kind":"toggle"},
+    {"key":"hours","group":{"ru":"Часы","en":"Clock"},"label":{"ru":"Формат времени","en":"Time format"},"default":0,"kind":"choice","options":[{"ru":"24 часа","en":"24 hour"},{"ru":"12 часов","en":"12 hour"}]},
+    {"key":"seconds","group":{"ru":"Часы","en":"Clock"},"label":{"ru":"Показывать секунды","en":"Show seconds"},"default":false,"kind":"toggle"},
+    {"key":"date","group":{"ru":"Часы","en":"Clock"},"label":{"ru":"Дата под временем","en":"Date below time"},"default":false,"kind":"toggle"},
+    {"key":"clocksize","group":{"ru":"Часы","en":"Clock"},"label":{"ru":"Размер шрифта","en":"Font size"},"default":15,"kind":"range","min":11,"max":24,"step":1},
+    {"key":"clockfont","group":{"ru":"Часы","en":"Clock"},"label":{"ru":"Шрифт","en":"Typeface"},"default":0,"kind":"choice","options":[{"ru":"Segoe UI","en":"Segoe UI"},{"ru":"Consolas","en":"Consolas"},{"ru":"Georgia","en":"Georgia"}]},
+    {"key":"clockbold","group":{"ru":"Часы","en":"Clock"},"label":{"ru":"Полужирный","en":"Semibold"},"default":true,"kind":"toggle"}
+  ],
+  "commands": [
+    {
+      "id": "restore",
+      "label": {
+        "ru": "Вернуть панель Windows",
+        "en": "Restore Windows taskbar"
+      }
+    }
+  ],
+  "changes_cursors": false
+}

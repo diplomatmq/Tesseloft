@@ -1,0 +1,18 @@
+[package]
+name = "veyra-pack"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+glowdock.workspace = true
+veyra-scene.workspace = true
+veyra-sdk.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+tiny-skia.workspace = true
+ed25519-dalek.workspace = true
+getrandom = "0.2"
+hex.workspace = true

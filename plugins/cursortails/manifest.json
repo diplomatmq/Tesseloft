@@ -1,0 +1,293 @@
+{
+  "id": "cursortails",
+  "name": "CursorTails",
+  "version": "0.6.2",
+  "api": 1,
+  "min_core": "0.6.2",
+  "arch": "x86_64-pc-windows-msvc",
+  "windows_build": 10240,
+  "description": {
+    "ru": "Ксави, ещё три кота, щенок и ворона. Выберите спутника для мыши и один из пяти наборов курсоров.",
+    "en": "Four cats including Ksavi, a puppy and a crow. Pick a companion and one of five cursor sets."
+  },
+  "category": {
+    "ru": "Персонализация",
+    "en": "Personalization"
+  },
+  "changes_cursors": true,
+  "commands": [],
+  "settings": [
+    {
+      "key": "pet_on",
+      "label": {
+        "ru": "Показывать питомца",
+        "en": "Companion"
+      },
+      "kind": "toggle",
+      "default": true,
+      "group": {
+        "ru": "Питомец",
+        "en": "Companion"
+      }
+    },
+    {
+      "key": "pet",
+      "label": {
+        "ru": "Персонаж",
+        "en": "Character"
+      },
+      "kind": "choice",
+      "default": 0,
+      "options": [
+        {
+          "ru": "Рыжик",
+          "en": "Ginger"
+        },
+        {
+          "ru": "Бисквит",
+          "en": "Biscuit"
+        },
+        {
+          "ru": "Оникс",
+          "en": "Onyx"
+        },
+        {
+          "ru": "Семён",
+          "en": "Semyon"
+        },
+        {
+          "ru": "Чипсик",
+          "en": "Chipsik"
+        },
+        {"ru":"Ксави","en":"Ksavi"}
+      ],
+      "group": {
+        "ru": "Питомец",
+        "en": "Companion"
+      }
+    },
+    {
+      "key": "pet_size",
+      "label": {
+        "ru": "Размер питомца",
+        "en": "Companion size"
+      },
+      "kind": "range",
+      "default": 100,
+      "min": 32,
+      "max": 160,
+      "step": 4,
+      "group": {
+        "ru": "Питомец",
+        "en": "Companion"
+      }
+    },
+    {
+      "key": "cursor_on",
+      "label": {
+        "ru": "Заменить указатели Windows",
+        "en": "System cursor"
+      },
+      "kind": "toggle",
+      "default": false,
+      "group": {
+        "ru": "Курсор",
+        "en": "Cursor"
+      }
+    },
+    {
+      "key": "cursor",
+      "label": {
+        "ru": "Стиль курсора",
+        "en": "Cursor style"
+      },
+      "kind": "choice",
+      "default": 0,
+      "options": [
+        {
+          "ru": "Моно",
+          "en": "Mono"
+        },
+        {
+          "ru": "Ретро",
+          "en": "Retro"
+        },
+        {
+          "ru": "Неон",
+          "en": "Neon"
+        },
+        {
+          "ru": "Кристалл",
+          "en": "Crystal"
+        },
+        {
+          "ru": "Зефир",
+          "en": "Mallow"
+        },
+        {
+          "ru": "Свой",
+          "en": "Custom"
+        }
+      ],
+      "group": {
+        "ru": "Курсор",
+        "en": "Cursor"
+      }
+    },
+    {
+      "key": "cursor_size",
+      "label": {
+        "ru": "Размер курсора",
+        "en": "Cursor size"
+      },
+      "kind": "range",
+      "default": 36,
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "group": {
+        "ru": "Курсор",
+        "en": "Cursor"
+      }
+    },
+    {
+      "key": "custom",
+      "label": {
+        "ru": "Файл .cur или .ani",
+        "en": "Custom .cur or .ani"
+      },
+      "kind": "file",
+      "default": "",
+      "group": {
+        "ru": "Курсор",
+        "en": "Cursor"
+      }
+    },
+    {
+      "key": "speed",
+      "label": {
+        "ru": "Скорость",
+        "en": "Speed"
+      },
+      "kind": "range",
+      "default": 6,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "group": {
+        "ru": "Питомец",
+        "en": "Companion"
+      }
+    },
+    {
+      "key": "distance",
+      "label": {
+        "ru": "Дистанция",
+        "en": "Distance"
+      },
+      "kind": "range",
+      "default": 48,
+      "min": 10,
+      "max": 160,
+      "step": 2,
+      "group": {
+        "ru": "Питомец",
+        "en": "Companion"
+      }
+    },
+    {
+      "key": "frequency",
+      "label": {
+        "ru": "Частота анимаций",
+        "en": "Playfulness"
+      },
+      "kind": "range",
+      "default": 5,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "group": {
+        "ru": "Поведение",
+        "en": "Behavior"
+      }
+    },
+    {
+      "key": "sensitivity",
+      "label": {
+        "ru": "Чувствительность",
+        "en": "Sensitivity"
+      },
+      "kind": "range",
+      "default": 5,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "group": {
+        "ru": "Поведение",
+        "en": "Behavior"
+      }
+    },
+    {
+      "key": "sleep",
+      "label": {
+        "ru": "Сон при бездействии",
+        "en": "Sleep when idle"
+      },
+      "kind": "toggle",
+      "default": true,
+      "group": {
+        "ru": "Поведение",
+        "en": "Behavior"
+      }
+    },
+    {
+      "key": "fps",
+      "label": {
+        "ru": "Кадров в секунду",
+        "en": "Frames per second"
+      },
+      "kind": "choice",
+      "default": 1,
+      "options": [
+        {
+          "ru": "30",
+          "en": "30"
+        },
+        {
+          "ru": "60",
+          "en": "60"
+        }
+      ],
+      "group": {
+        "ru": "Поведение",
+        "en": "Behavior"
+      }
+    },
+    {
+      "key": "fullscreen",
+      "label": {
+        "ru": "Скрывать в полном экране",
+        "en": "Hide in fullscreen"
+      },
+      "kind": "toggle",
+      "default": true,
+      "group": {
+        "ru": "Поведение",
+        "en": "Behavior"
+      }
+    },
+    {
+      "key": "exclude",
+      "label": {
+        "ru": "Исключения через запятую",
+        "en": "Excluded apps (comma-separated .exe)"
+      },
+      "kind": "text",
+      "default": "",
+      "group": {
+        "ru": "Поведение",
+        "en": "Behavior"
+      }
+    }
+  ]
+}
