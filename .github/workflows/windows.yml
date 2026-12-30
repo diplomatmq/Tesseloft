@@ -21,9 +21,13 @@ jobs:
           rustup component add rustfmt
       - run: cargo fmt --all -- --check
       - run: cargo test --locked --workspace
-      - name: Build Tesseloft and sign the offline test store
+      - name: Build Tesseloft and verify offline signatures
         shell: pwsh
-        run: ./packaging/local.ps1
+        run: |
+          ./packaging/release.ps1
+          cargo test --locked -p veyra --features updates
+          if ($LASTEXITCODE) { throw "Update tests failed" }
+          Expand-Archive -Path dist/Tesseloft-*-x64.zip -DestinationPath dist/Tesseloft
       - name: Check the downloadable files
         shell: pwsh
         run: |

@@ -33,6 +33,7 @@ pub enum Work {
     Failure(String),
 }
 pub struct App {
+    pub updates: crate::update::Updates,
     pub root: PathBuf,
     pub dir: PathBuf,
     pub profile: Profile,
@@ -79,6 +80,7 @@ impl App {
         profile.scale = profile.scale.min(4);
         profile.plugins.retain(|id, _| identifier(id));
         let mut a = Self {
+            updates: Default::default(),
             root,
             dir,
             profile,
@@ -162,13 +164,27 @@ impl App {
         }
     }
     pub fn refresh(&mut self) -> Result<()> {
+        self.refresh_store(false)
+    }
+    pub fn refresh_store(&mut self, manual: bool) -> Result<()> {
         ensure!(self.work.is_none(), "Busy");
         let dir = self.dir.clone();
         let (tx, rx) = mpsc::channel();
         self.work = Some(rx);
         self.progress = Some(0);
         std::thread::spawn(move || {
-            let _ = tx.send(match Signed::load(&dir) {
+            let result = if crate::update::ENABLED && !dir.ends_with("update-fixture") {
+                Signed::online().or_else(|e| {
+                    if manual {
+                        Err(e)
+                    } else {
+                        Signed::load(&dir).with_context(|| format!("GitHub: {e}"))
+                    }
+                })
+            } else {
+                Signed::load(&dir)
+            };
+            let _ = tx.send(match result {
                 Ok(c) => Work::Catalog(c),
                 Err(e) => Work::Failure(format!("{e:#}")),
             });

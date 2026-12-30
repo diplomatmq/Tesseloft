@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $testDir = Join-Path $PWD ('.run\smoke-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $testDir | Out-Null
-Expand-Archive -LiteralPath dist/Tesseloft-0.6.2-x64-portable.zip -DestinationPath $testDir
+Expand-Archive -LiteralPath dist/Tesseloft-offline-0.7.0-x64-portable.zip -DestinationPath $testDir
 if ((Get-ChildItem -File $testDir).Count -ne 1) {throw 'Core archive must contain only Tesseloft.exe'}
 Expand-Archive -LiteralPath dist/Tesseloft-local-store.zip -DestinationPath $testDir
 Add-Type -TypeDefinition @"

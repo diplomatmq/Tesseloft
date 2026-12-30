@@ -14,9 +14,9 @@ foreach ($sub in @('','update-fixture')) {
         Copy-Item -LiteralPath $file -Destination $to
     }
     if (!$sub) {
-        Compress-Archive -LiteralPath dist/Tesseloft/Tesseloft.exe,"$stage/catalog" -DestinationPath dist/Tesseloft-0.6.2-x64.zip -Force
+        Compress-Archive -LiteralPath dist/Tesseloft/Tesseloft.exe,"$stage/catalog" -DestinationPath dist/Tesseloft-offline-0.7.0-x64.zip -Force
     }
 }
-Compress-Archive -LiteralPath dist/Tesseloft/Tesseloft.exe -DestinationPath dist/Tesseloft-0.6.2-x64-portable.zip -Force
+Compress-Archive -LiteralPath dist/Tesseloft/Tesseloft.exe -DestinationPath dist/Tesseloft-offline-0.7.0-x64-portable.zip -Force
 Compress-Archive -LiteralPath "$stage/catalog" -DestinationPath dist/Tesseloft-local-store.zip -Force
-Get-FileHash -Algorithm SHA256 -LiteralPath dist/Tesseloft/Tesseloft.exe,dist/Tesseloft-0.6.2-x64-portable.zip,dist/Tesseloft-local-store.zip,dist/Tesseloft/catalog/cursortails-0.6.2-x64.vypkg,dist/Tesseloft/catalog/glowdock-0.6.2-x64.vypkg,dist/Tesseloft-0.6.2-x64.zip | ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([System.IO.Path]::GetFileName($_.Path))" } | Set-Content -Encoding ASCII -LiteralPath dist/Tesseloft/SHA256SUMS.txt
+Get-FileHash -Algorithm SHA256 -LiteralPath dist/Tesseloft/Tesseloft.exe,dist/Tesseloft-offline-0.7.0-x64-portable.zip,dist/Tesseloft-local-store.zip,dist/Tesseloft/catalog/cursortails-0.6.2-x64.vypkg,dist/Tesseloft/catalog/glowdock-0.6.2-x64.vypkg,dist/Tesseloft-offline-0.7.0-x64.zip | ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([System.IO.Path]::GetFileName($_.Path))" } | Set-Content -Encoding ASCII -LiteralPath dist/Tesseloft/SHA256SUMS.txt

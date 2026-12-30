@@ -13,6 +13,7 @@ pub enum Action {
     Spin,
     PlayTrick,
     Refresh,
+    UpdateCore,
     Install(String),
     Enable(String),
     Remove(String),
@@ -484,8 +485,8 @@ impl Ui {
                     X + 28.,
                     y + 22.,
                     w - 232.,
-                    if TEST {
-                        t("Локальный тестовый каталог", "Local test catalog")
+                    if TEST && !a.catalog.as_ref().is_some_and(|c| c.online) {
+                        t("Локальный каталог", "Offline catalog")
                     } else {
                         "GitHub Releases"
                     },
@@ -1087,6 +1088,43 @@ impl Ui {
                 _ => p.toggle(right - 68., top + 28., a.profile.paused, Action::Pause),
             }
         }
+        let y = if crate::update::ENABLED {
+            p.card(X, y + 344., w, 76.);
+            p.text(
+                X + 24.,
+                y + 359.,
+                w - 290.,
+                &format!("Tesseloft {}", version()),
+                16,
+                p.pal.text,
+                true,
+            );
+            p.text(
+                X + 24.,
+                y + 385.,
+                w - 290.,
+                "GitHub Releases   /   Ed25519",
+                13,
+                p.pal.muted,
+                false,
+            );
+            let label = if a.updates.downloading {
+                t("Скачивание…", "Downloading…")
+            } else if a.updates.busy() {
+                t("Проверка…", "Checking…")
+            } else {
+                t("Проверить обновления", "Check for updates")
+            };
+            p.btn(
+                [right - 248., y + 362., 224., 40.],
+                label,
+                true,
+                Action::UpdateCore,
+            );
+            y + 92.
+        } else {
+            y
+        };
         p.text(
             X,
             y + 368.,
@@ -1113,7 +1151,7 @@ impl Ui {
             ),
             (
                 t("Источник", "Source"),
-                if TEST {
+                if TEST && !a.catalog.as_ref().is_some_and(|c| c.online) {
                     t(
                         "Локальный каталог    /    Ed25519",
                         "Local catalog    /    Ed25519",
@@ -1228,7 +1266,7 @@ impl Ui {
             1 => {
                 p.btn([right - 40., y + 4., 40., 36.], "", false, Action::Refresh);
                 p.icon(right - 29., y + 13., 6, 18., p.pal.text);
-                if TEST {
+                if TEST && !crate::update::ENABLED {
                     p.center(
                         [right - 208., y + 4., 160., 36.],
                         t("Тестовый режим", "Test mode"),
@@ -1338,6 +1376,7 @@ mod tests {
         let bytes = include_bytes!("../../catalog/plugins.json");
         let cat: veyra_sdk::Catalog = serde_json::from_slice(bytes).unwrap();
         app.catalog = Some(Signed {
+            online: false,
             dock: None,
             bytes: bytes.to_vec(),
             signature: include_str!("../../catalog/plugins.json.sig").into(),

@@ -78,7 +78,11 @@ pub fn write(p: &Path, b: &[u8]) -> Result<()> {
     }
     Ok(())
 }
-fn limited(mut r: impl Read, max: usize, mut progress: impl FnMut(usize)) -> Result<Vec<u8>> {
+pub(crate) fn limited(
+    mut r: impl Read,
+    max: usize,
+    mut progress: impl FnMut(usize),
+) -> Result<Vec<u8>> {
     let mut v = Vec::new();
     let mut buf = [0u8; 32768];
     loop {
@@ -133,7 +137,12 @@ fn fetch(dir: &Path, name: &str, max: usize, progress: impl FnMut(usize)) -> Res
         .call()?;
     limited(response.body_mut().as_reader(), max, progress)
 }
-// Only this module can use the extra local key. Production uses KEY.
+fn module_key(bytes: &[u8], sig: &str) -> Result<&'static str> {
+    std::iter::once(crate::update::KEY)
+        .chain(MODULE_KEYS.lines())
+        .find(|k| verify(k, bytes, sig).is_ok())
+        .context("Unknown module signature")
+}
 const MODULE_KEYS: &str = include_str!("../../packaging/modules-public.hex");
 const DOCK_KEYS: &str = include_str!("../../packaging/glow-public.hex");
 #[derive(Clone)]
@@ -143,6 +152,7 @@ pub(crate) struct Feed {
 }
 #[derive(Clone)]
 pub struct Signed {
+    pub online: bool,
     pub(crate) dock: Option<Feed>,
     pub bytes: Vec<u8>,
     pub signature: String,
@@ -152,6 +162,30 @@ impl Signed {
     fn parse(bytes: Vec<u8>, signature: String) -> Result<Self> {
         let entries = catalog(KEY, &bytes, &signature)?.plugins;
         Ok(Self {
+            online: false,
+            dock: None,
+            bytes,
+            signature,
+            entries,
+        })
+    }
+    pub fn online() -> Result<Self> {
+        let bytes = crate::update::download("plugins", "modules.json", MAX_CATALOG, |_| {})?;
+        let signature = String::from_utf8(crate::update::download(
+            "plugins",
+            "modules.json.sig",
+            256,
+            |_| {},
+        )?)?;
+        let entries = catalog(crate::update::KEY, &bytes, &signature)?.plugins;
+        ensure!(
+            !entries.is_empty()
+                && entries.iter().all(|e| builtin(&e.manifest)
+                    && e.url == format!("{}-{}-x64.vypkg", e.manifest.id, e.manifest.version)),
+            "Unexpected release package"
+        );
+        Ok(Self {
+            online: true,
             dock: None,
             bytes,
             signature,
@@ -162,8 +196,7 @@ impl Signed {
         if TEST && dir.join("modules.json").exists() {
             let bytes = fetch(dir, "modules.json", MAX_CATALOG, |_| {})?;
             let signature = String::from_utf8(fetch(dir, "modules.json.sig", 256, |_| {})?)?;
-            let entries =
-                catalog(MODULE_KEYS.lines().next().unwrap_or(""), &bytes, &signature)?.plugins;
+            let entries = catalog(module_key(&bytes, &signature)?, &bytes, &signature)?.plugins;
             ensure!(
                 entries.len() == 2 && entries.iter().all(|e| builtin(&e.manifest)),
                 "Expected two data modules"
@@ -172,6 +205,7 @@ impl Signed {
                 bytes,
                 signature,
                 entries,
+                online: false,
                 dock: None,
             });
         }
@@ -206,12 +240,15 @@ impl Signed {
             .find(|e| e.manifest.id == id)
             .context("Plugin absent")?;
         e.manifest.check(build(), &version())?;
-        let b = fetch(dir, &e.url, e.size, |n| {
-            progress(((n * 85) / e.size.max(1)) as u8)
-        })?;
+        let report = |n: usize| progress(((n * 85) / e.size.max(1)) as u8);
+        let b = if self.online {
+            crate::update::download("plugins", &e.url, e.size, report)?
+        } else {
+            fetch(dir, &e.url, e.size, report)?
+        };
         let (key, receipt, sig) = match &self.dock {
             _ if TEST && builtin(&e.manifest) => (
-                MODULE_KEYS.lines().next().unwrap_or(""),
+                module_key(&self.bytes, &self.signature)?,
                 &self.bytes,
                 &self.signature,
             ),
@@ -287,10 +324,7 @@ pub fn installed(root: &Path, id: &str, v: &Version) -> Result<Entry> {
     let sig = String::from_utf8(read("catalog.sig", 256)?)?;
     // Old development keys only for previously installed receipts.
     let key = if TEST && v.major == 0 && v.minor == 6 && matches!(id, "glowdock" | "cursortails") {
-        MODULE_KEYS
-            .lines()
-            .find(|k| verify(k, &bytes, &sig).is_ok())
-            .context("Unknown module signature")?
+        module_key(&bytes, &sig)?
     } else if TEST && id == "glowdock" {
         DOCK_KEYS
             .lines()

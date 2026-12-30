@@ -7,6 +7,7 @@ mod paint;
 mod qa;
 mod store;
 mod ui;
+mod update;
 mod vector;
 use anyhow::{ensure, Result};
 use app::App;
@@ -404,9 +405,10 @@ impl Window {
                     self.ui.scroll = 0.;
                 }
             }
+            Action::UpdateCore => a.updates.check(true),
             Action::Refresh => {
                 self.ui.scroll = 0.;
-                a.refresh()?;
+                a.refresh_store(true)?;
             }
             Action::Fixture => {
                 if TEST {
@@ -517,6 +519,12 @@ impl Window {
         let mut shortcut = false;
         SetTimer(self.hwnd, 1, 90, None);
         let begin = Instant::now();
+        let mut probing = std::env::args().nth(1).as_deref() == Some("--updated");
+        let mut last_check = Instant::now();
+        if update::ENABLED && !probing && std::env::args().nth(1).is_none() {
+            a.updates.check(false);
+        }
+
         let mut msg = zeroed();
         while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
             if msg.message == taskbar {
@@ -543,6 +551,71 @@ impl Window {
                     WM_TIMER => {
                         let busy = a.progress.is_some();
                         let changed = a.tick();
+                        if probing && begin.elapsed().as_secs() >= 3 {
+                            ensure!(a.errors.is_empty(), "Module startup failed");
+                            use std::io::Write;
+                            let mut out = std::io::stdout().lock();
+                            out.write_all(b"READY")?;
+                            out.flush()?;
+                            probing = false;
+                            update::cleanup();
+                            if a.progress.is_none() {
+                                a.refresh()?;
+                            }
+                        }
+                        if update::ENABLED && last_check.elapsed().as_secs() >= 86400 {
+                            last_check = Instant::now();
+                            a.updates.check(false);
+                        }
+                        if !probing
+                            && a.progress.is_none()
+                            && self.edit.is_none()
+                            && self.drag.is_none()
+                        {
+                            if let Some(event) = a.updates.poll() {
+                                use update::Event;
+                                repaint = true;
+                                let manual = std::mem::take(&mut a.updates.manual);
+                                match event {
+                                    Event::Available(offer, v) => {
+                                        let question = a.tr(
+                                            "Скачать обновление и перезапустить приложение? Настройки и плагины сохранятся.",
+                                            "Download the update and restart? Settings and plugins will be kept.",
+                                        );
+                                        let prompt =
+                                            format!("Tesseloft {} → {v}\n\n{question}", version());
+                                        if MessageBoxW(
+                                            self.hwnd,
+                                            wide_str(&prompt).as_ptr(),
+                                            w!("Tesseloft"),
+                                            MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2,
+                                        ) == IDYES
+                                        {
+                                            a.updates.accept(offer);
+                                        }
+                                    }
+                                    Event::Ready(offer, exe) => {
+                                        match a.save().and_then(|_| update::handoff(offer, exe)) {
+                                            Ok(()) => return Ok(()),
+                                            Err(e) => a.error(format!("{e:#}")),
+                                        }
+                                    }
+                                    Event::Current if manual => {
+                                        a.notice = a
+                                            .tr(
+                                                "Установлена последняя версия",
+                                                "Already up to date",
+                                            )
+                                            .into()
+                                    }
+                                    Event::Error(e) if manual => a.error(format!(
+                                        "{} {e}",
+                                        a.tr("Обновление недоступно.", "Update unavailable.")
+                                    )),
+                                    _ => {}
+                                }
+                            }
+                        }
                         let wants = a.running.contains_key("glowdock");
                         if wants != shortcut {
                             if wants {
@@ -765,6 +838,33 @@ fn run() -> Result<()> {
         if std::env::args().nth(1).as_deref() == Some("--dock-qa") {
             return qa::dock_run(dir);
         }
+        let root = PathBuf::from(
+            std::env::var_os("LOCALAPPDATA")
+                .ok_or_else(|| anyhow::anyhow!("LOCALAPPDATA unavailable"))?,
+        )
+        .join(if TEST { "Veyra-Test" } else { "Veyra" });
+        let mode = std::env::args().nth(1);
+        if mode.as_deref() == Some("--install-update") {
+            return update::install(&root.join("profile.json"));
+        }
+        let probing = mode.as_deref() == Some("--updated");
+        if !probing && mode.as_deref() != Some("--rolled-back") && update::ENABLED {
+            let updating = OpenMutexW(
+                SYNCHRONIZATION_SYNCHRONIZE,
+                0,
+                w!("Local\\Tesseloft.Updating"),
+            );
+            if !updating.is_null() {
+                CloseHandle(updating);
+                return Ok(());
+            }
+        }
+        if probing {
+            ensure!(
+                std::env::args().nth(2) == Some(version().to_string()),
+                "Wrong installed version"
+            );
+        }
         let recover = std::env::args().nth(1).as_deref() == Some("--restore-taskbar");
         let guard = CreateMutexW(null(), 0, w!("Local\\Veyra-0.1"));
         ensure!(!guard.is_null(), "Mutex failure");
@@ -778,11 +878,6 @@ fn run() -> Result<()> {
             CloseHandle(guard);
             return Ok(());
         }
-        let root = PathBuf::from(
-            std::env::var_os("LOCALAPPDATA")
-                .ok_or_else(|| anyhow::anyhow!("LOCALAPPDATA unavailable"))?,
-        )
-        .join(if TEST { "Veyra-Test" } else { "Veyra" });
         if recover {
             glowdock::taskbar::restore(&root.join(glowdock::taskbar::JOURNAL))?;
             let path = root.join("profile.json");
@@ -797,8 +892,23 @@ fn run() -> Result<()> {
             return Ok(());
         }
         let mut a = App::load(root, dir.clone())?;
-        if TEST || option_env!("VEYRA_CATALOG_URL").is_some() {
+        if probing {
+            ensure!(a.errors.is_empty(), "Failed to restore plugins");
+            a.notice = a.tr("Tesseloft обновлён", "Tesseloft updated").into();
+        } else if TEST || option_env!("VEYRA_CATALOG_URL").is_some() {
             a.refresh()?;
+        }
+        if update::ENABLED && !probing {
+            update::cleanup();
+        }
+        if mode.as_deref() == Some("--rolled-back") {
+            a.error(
+                a.tr(
+                    "Обновление не запустилось. Вернули прежнюю версию.",
+                    "Update failed. Restored the previous version.",
+                )
+                .into(),
+            );
         }
         let mut window = Window::create(dir)?;
         let result = window.run(&mut a);
@@ -812,7 +922,7 @@ fn module() -> Result<()> {
     let id = std::env::args().nth(2).unwrap_or_default();
     let version: veyra_sdk::Version = std::env::args().nth(3).unwrap_or_default().parse()?;
     ensure!(
-        version.major == 0 && version.minor == 6 && version.patch <= 3,
+        version.major == 0 && version.minor == 6,
         "Unsupported data version"
     );
     let data = std::fs::read("module.dat")?;
@@ -837,6 +947,9 @@ fn main() {
         return;
     }
     if let Err(e) = run() {
+        if std::env::args().nth(1).as_deref() == Some("--updated") {
+            std::process::exit(1)
+        }
         #[cfg(feature = "qa")]
         if matches!(
             std::env::args().nth(1).as_deref(),

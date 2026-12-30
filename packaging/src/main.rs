@@ -97,12 +97,41 @@ fn previews() -> Result<Vec<Preview>> {
         },
     ])
 }
-fn modules(dir: &Path) -> Result<()> {
+fn signing_key() -> Result<SigningKey> {
+    let mut secret = [0; 32];
+    hex::decode_to_slice(
+        std::io::read_to_string(std::io::stdin())?.trim(),
+        &mut secret,
+    )?;
+    Ok(SigningKey::from_bytes(&secret))
+}
+fn modules(dir: &Path, release: Option<&SigningKey>, bundled: bool) -> Result<()> {
     use glowdock::{design, draw};
     let mut secret = [0; 32];
     getrandom::getrandom(&mut secret).map_err(|e| anyhow::anyhow!("{e}"))?;
-    let key = SigningKey::from_bytes(&secret);
-    let public = hex::encode(key.verifying_key().to_bytes());
+    let key = release
+        .cloned()
+        .unwrap_or_else(|| SigningKey::from_bytes(&secret));
+    // CI reconstructs the exact signed data without access to a private key.
+    let signatures: std::collections::BTreeMap<String, String> = if bundled {
+        serde_json::from_slice(&fs::read("packaging/bundle-signatures.json")?)?
+    } else {
+        Default::default()
+    };
+    let sign = |name: &str, data: &[u8]| -> Result<String> {
+        if bundled {
+            return signatures
+                .get(name)
+                .cloned()
+                .context("Missing bundle signature");
+        }
+        Ok(hex::encode(key.sign(data).to_bytes()))
+    };
+    let public = if bundled {
+        fs::read_to_string("packaging/updates-public.hex")?
+    } else {
+        hex::encode(key.verifying_key().to_bytes())
+    };
     let cursor: Manifest =
         serde_json::from_str(include_str!("../../plugins/cursortails/manifest.json"))?;
     let pets = previews()?;
@@ -117,7 +146,7 @@ fn modules(dir: &Path) -> Result<()> {
         strips,
         frames: 1,
     }];
-    for patch in 0..=1 {
+    for patch in 0..=u64::from(release.is_none() && !bundled) {
         let out = if patch == 0 {
             dir.to_owned()
         } else {
@@ -140,9 +169,9 @@ fn modules(dir: &Path) -> Result<()> {
             let e = Entry {
                 manifest: m,
                 size: data.len(),
+                signature: sign(&url, &data)?,
                 url,
                 sha256: sha(&data),
-                signature: hex::encode(key.sign(&data).to_bytes()),
                 previews: preview,
             };
             ensure!(
@@ -156,10 +185,13 @@ fn modules(dir: &Path) -> Result<()> {
             protocol: API,
             plugins,
         })?;
-        let sig = hex::encode(key.sign(&bytes).to_bytes());
+        let sig = sign("modules.json", &bytes)?;
         catalog(&public, &bytes, &sig)?;
         fs::write(out.join("modules.json"), bytes)?;
         fs::write(out.join("modules.json.sig"), sig)?;
+    }
+    if release.is_some() || bundled {
+        return Ok(());
     }
     let receipt = "packaging/modules-public.hex";
     let old = fs::read_to_string(receipt).unwrap_or_default();
@@ -168,11 +200,47 @@ fn modules(dir: &Path) -> Result<()> {
 }
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("bundle") => {
+            return modules(
+                Path::new(args.get(1).context("Missing bundle directory")?),
+                None,
+                true,
+            )
+        }
+        Some("public") => {
+            println!("{}", hex::encode(signing_key()?.verifying_key().to_bytes()));
+            return Ok(());
+        }
+        Some("release") => {
+            let key = signing_key()?;
+            ensure!(
+                hex::encode(key.verifying_key().to_bytes())
+                    == fs::read_to_string("packaging/updates-public.hex")?.trim(),
+                "Unexpected signing key"
+            );
+            let dir = Path::new(args.get(1).context("Missing output directory")?);
+            let exe = fs::read(dir.join("Tesseloft.exe"))?;
+            let version: Version = args.get(2).context("Missing version")?.parse()?;
+            let sign = |data: &[u8]| hex::encode(key.sign(data).to_bytes());
+            let bytes = serde_json::to_vec(&serde_json::json!({
+                "target":"Tesseloft-windows-x64", "version":version,"size":exe.len(),"sha256":sha(&exe),"signature":sign(&exe)
+            }))?;
+            fs::write(dir.join("core.json.sig"), sign(&bytes))?;
+            fs::write(dir.join("core.json"), bytes)?;
+            return modules(&dir.join("catalog"), Some(&key), false);
+        }
+        _ => {}
+    }
     if args.first().map(String::as_str) == Some("icon") {
         return app_icon();
     }
     if args.first().map(String::as_str) == Some("modules") {
-        return modules(Path::new(args.get(1).context("modules <out>")?));
+        return modules(
+            Path::new(args.get(1).context("modules <out>")?),
+            None,
+            false,
+        );
     }
     if args.first().map(String::as_str) == Some("cats") {
         return demo::cats(args.get(1).context("cats <ffmpeg path>")?);
